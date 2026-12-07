@@ -1,18 +1,19 @@
-// Igloo Defense — Lightweight App Shell Service Worker (same-origin only)
-const CACHE_NAME = "igloo-shell-9p7";
+// Pengu Pop: Igloo Squad — Lightweight App Shell Service Worker (same-origin only)
+const CACHE_NAME = "igloo-shell-9p8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=9p7",
-  "./game.js?v=9p7",
-  "./data.js?v=9p7",
-  "./i18n.js?v=9p7",
-  "./ads.js?v=9p7",
-  "./audio.js?v=9p7",
-  "./vfx.js?v=9p7",
+  "./style.css?v=9p8",
+  "./game.js?v=9p8",
+  "./data.js?v=9p8",
+  "./i18n.js?v=9p8",
+  "./ads.js?v=9p8",
+  "./audio.js?v=9p8",
+  "./vfx.js?v=9p8",
   "./manifest.json",
   "./manifest.en.json",
   "./assets/icon-192.png",
+  "./assets/intro_keyart.webp?v=9p8",
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,4 +1,4 @@
-// Igloo Defense: Polar Invasion — Core Engine, Renderer & UI Controller
+// Pengu Pop: Igloo Squad — Core Engine, Renderer & UI Controller
 import {
   WORLD,
   PENGUIN_ORDER,
@@ -45,16 +45,16 @@ import {
   countModeStars,
   countTotalStars,
   getCodexEnemyReward,
-} from "./data.js?v=9p7";
-import { sfx } from "./audio.js?v=9p7";
+} from "./data.js?v=9p8";
+import { sfx } from "./audio.js?v=9p8";
 import {
   SKILL_SHAKE_POWER,
   ensureVfxKinds,
   createSkillVfx,
   drawCasterWithAfterimages,
   updateAndDrawSkillVfx,
-} from "./vfx.js?v=9p7";
-import { IglooAds } from "./ads.js?v=9p7";
+} from "./vfx.js?v=9p8";
+import { IglooAds } from "./ads.js?v=9p8";
 import {
   getLang,
   setLang,
@@ -78,7 +78,7 @@ import {
   trAttendanceLabel,
   getGuidePages,
   applyDomI18n,
-} from "./i18n.js?v=9p7";
+} from "./i18n.js?v=9p8";
 
 const SAVE_KEY = "igloo_defense_save_v1";
 const TUTORIAL_KEY = "igloo_defense_tutorial_v1";
@@ -296,6 +296,8 @@ class IglooDefenseApp {
 
     this._bindDOM();
     applyDomI18n();
+    this._syncAudioUI();
+    this._setupIntro();
     this._loadSprites();
     this._renderLobby();
     window.addEventListener("igloo-lang-change", () => this._onLanguageChanged());
@@ -304,6 +306,11 @@ class IglooDefenseApp {
 
   _bindDOM() {
     this.el = {
+      introScreen: document.getElementById("intro-screen"),
+      introSnowCanvas: document.getElementById("intro-snow-canvas"),
+      btnIntroPlay: document.getElementById("btn-intro-play"),
+      btnIntroLang: document.getElementById("btn-intro-lang"),
+      btnIntroSfx: document.getElementById("btn-intro-sfx"),
       lobbyScreen: document.getElementById("lobby-screen"),
       battleScreen: document.getElementById("battle-screen"),
       lobbyGold: document.getElementById("lobby-gold"),
@@ -785,6 +792,7 @@ class IglooDefenseApp {
   _onLanguageChanged() {
     applyDomI18n();
     this._syncAudioUI();
+    this._syncIntroUI();
     if (this.mode === "lobby") {
       this._renderLobby();
     } else if (this.run) {
@@ -930,6 +938,146 @@ class IglooDefenseApp {
       ).join("");
       if (curVal) this.el.fxStageSelect.value = curVal;
     }
+    this._syncIntroUI();
+  }
+
+  _syncIntroUI() {
+    if (this.el.btnIntroLang) {
+      this.el.btnIntroLang.textContent = isEn() ? "🌐 KO" : "🌐 EN";
+    }
+    if (this.el.btnIntroSfx) {
+      this.el.btnIntroSfx.textContent = sfx.muted ? "🔇" : "🔊";
+    }
+    if (this.el.btnIntroPlay) {
+      const best = this.save?.bestStage || 0;
+      const nextStage = Math.min(STAGES.length, best + 1);
+      this.el.btnIntroPlay.textContent = best > 0 ? t("intro.continue", { n: nextStage }) : t("intro.play");
+    }
+  }
+
+  _setupIntro() {
+    const intro = this.el.introScreen;
+    if (!intro) return;
+    let skipIntro = false;
+    try {
+      skipIntro = new URLSearchParams(window.location?.search || "").get("skipIntro") === "1";
+    } catch (_) {}
+    if (skipIntro) {
+      intro.classList.add("hidden");
+      return;
+    }
+
+    this._introOpen = true;
+    this._syncIntroUI();
+    this._startIntroSnow();
+
+    if (this.el.btnIntroLang) {
+      this.el.btnIntroLang.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setLang(getLang() === "ko" ? "en" : "ko");
+      });
+    }
+    if (this.el.btnIntroSfx) {
+      this.el.btnIntroSfx.addEventListener("click", (e) => {
+        e.stopPropagation();
+        sfx.unlock();
+        sfx.toggleSfx();
+        this._syncAudioUI();
+      });
+    }
+    if (this.el.btnIntroPlay) {
+      this.el.btnIntroPlay.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._dismissIntro();
+      });
+    }
+    intro.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      this._dismissIntro();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (this._introOpen && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        this._dismissIntro();
+      }
+    });
+  }
+
+  _startIntroSnow() {
+    const cv = this.el.introSnowCanvas;
+    if (!cv || this.prefersReducedMotion) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.max(300, Math.round(window.innerWidth * dpr));
+      cv.height = Math.max(240, Math.round(window.innerHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    this._onIntroResize = resize;
+    window.addEventListener("resize", resize);
+    const flakes = Array.from({ length: 38 }, () => ({
+      x: Math.random() * (window.innerWidth || 1000),
+      y: Math.random() * (window.innerHeight || 700),
+      r: 1.5 + Math.random() * 2.8,
+      vy: 18 + Math.random() * 26,
+      vx: -6 + Math.random() * 12,
+      ph: Math.random() * Math.PI * 2,
+      alpha: 0.45 + Math.random() * 0.45,
+    }));
+    let prev = 0;
+    const tick = (ts) => {
+      if (!this._introOpen) return;
+      const dt = prev ? Math.min(0.05, (ts - prev) / 1000) : 0.016;
+      prev = ts;
+      const w = window.innerWidth || 1000;
+      const h = window.innerHeight || 700;
+      ctx.clearRect(0, 0, w, h);
+      const tNow = ts * 0.001;
+      for (const f of flakes) {
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(tNow + f.ph) * 10) * dt;
+        if (f.y > h + 8) {
+          f.y = -8;
+          f.x = Math.random() * w;
+        }
+        if (f.x < -8) f.x = w + 8;
+        if (f.x > w + 8) f.x = -8;
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      this._introRaf = requestAnimationFrame(tick);
+    };
+    this._introRaf = requestAnimationFrame(tick);
+  }
+
+  _stopIntroSnow() {
+    if (this._introRaf) {
+      cancelAnimationFrame(this._introRaf);
+      this._introRaf = null;
+    }
+    if (this._onIntroResize) {
+      window.removeEventListener("resize", this._onIntroResize);
+      this._onIntroResize = null;
+    }
+  }
+
+  _dismissIntro() {
+    if (!this._introOpen) return;
+    this._introOpen = false;
+    this._stopIntroSnow();
+    sfx.unlock();
+    sfx.stageClear();
+    const intro = this.el.introScreen;
+    if (!intro) return;
+    intro.classList.add("leaving");
+    setTimeout(() => {
+      intro.classList.add("hidden");
+      intro.classList.remove("leaving");
+    }, 420);
   }
 
   _isReleaseMode() {
@@ -1762,7 +1910,7 @@ class IglooDefenseApp {
       igloo: "./assets/igloo.webp",
       p_emperor: "./assets/penguin_emperor.webp",
     };
-    const ver = "9p7";
+    const ver = "9p8";
     let loaded = 0;
     const keys = Object.keys(lobbyManifest);
     keys.forEach((key) => {
@@ -1805,7 +1953,7 @@ class IglooDefenseApp {
   }
 
   _ensureUnitAssets(unitKeys = [], { lowPriority = false } = {}) {
-    const ver = "9p7";
+    const ver = "9p8";
     const tasks = [];
 
     for (const uk of unitKeys) {
@@ -1888,7 +2036,7 @@ class IglooDefenseApp {
     if (!lowPriority) {
       this._activeUnitKeys = new Set(unitKeys);
     }
-    return Promise.all([this._ensureUnitAssets(unitKeys, { lowPriority }), ensureVfxKinds(fxKinds, "9p7")]);
+    return Promise.all([this._ensureUnitAssets(unitKeys, { lowPriority }), ensureVfxKinds(fxKinds, "9p8")]);
   }
 
   _scheduleNextStagePrefetch(stageIdx) {
@@ -2820,7 +2968,7 @@ class IglooDefenseApp {
     ];
     this._activeUnitKeys = new Set(waveUnits);
     this._ensureUnitAssets(waveUnits).catch(() => {});
-    ensureVfxKinds(fxKinds, "9p7").catch(() => {});
+    ensureVfxKinds(fxKinds, "9p8").catch(() => {});
     r.enemyQueue = queue;
     r.stageTotalEnemies = queue.length;
     r.stageKilledEnemies = 0;
@@ -2852,7 +3000,7 @@ class IglooDefenseApp {
     this._activeUnitKeys = new Set(rushUnits);
     this._ensureUnitAssets(rushUnits).catch(() => {});
     const rushFx = BOSS_AOE_SKILLS[gate.typeId]?.fxKind;
-    if (rushFx) ensureVfxKinds([rushFx], "9p7").catch(() => {});
+    if (rushFx) ensureVfxKinds([rushFx], "9p8").catch(() => {});
     r.enemyQueue = queue;
     r.stageTotalEnemies = queue.length;
     r.stageKilledEnemies = 0;
@@ -4809,8 +4957,8 @@ class IglooDefenseApp {
         ? `Wave ${reachedWave} · ${r.endlessKills || 0} kills · ${(r.elapsedSec || 0).toFixed(1)}s`
         : `도달 Wave ${reachedWave} · 격파 ${r.endlessKills || 0}기 · ${(r.elapsedSec || 0).toFixed(1)}s`;
       this.lastShareText = isEn()
-        ? `[Igloo Defense] ♾️ Endless Wave ${reachedWave} (${tierLabel}) | ${r.endlessKills || 0} kills | ${r.relics.length} Relics`
-        : `[이글루 디펜스] ♾️ 무한 서바이벌 Wave ${reachedWave} (${tierLabel}) | 격파 ${r.endlessKills || 0}기 | 유물 ${r.relics.length} · 축복 ${r.blessings.length}`;
+        ? `[Pengu Pop: Igloo Squad] ♾️ Endless Wave ${reachedWave} (${tierLabel}) | ${r.endlessKills || 0} kills | ${r.relics.length} Relics`
+        : `[팽구 팝: 이글루 수비대] ♾️ 무한 서바이벌 Wave ${reachedWave} (${tierLabel}) | 격파 ${r.endlessKills || 0}기 | 유물 ${r.relics.length} · 축복 ${r.blessings.length}`;
       sfx.gameOver();
       this.el.modalTitle.textContent = isEn()
         ? surrendered
@@ -4851,8 +4999,8 @@ class IglooDefenseApp {
           ? `6대 제왕 올 클리어 · ${clearSec.toFixed(1)}초 · 브레이크 ${r.bossBreaks}회`
           : `${r.bossRushIdx + 1}관문에서 패퇴 · ${clearSec.toFixed(1)}초`;
       this.lastShareText = isEn()
-        ? `[Igloo Defense] 👑 Boss Rush ${victory ? `${clearSec.toFixed(1)}s (${tierLabel})` : `Gate ${r.bossRushIdx + 1}`} | ${r.bossBreaks} Breaks`
-        : `[이글루 디펜스] 👑 보스 러시 ${victory ? `${clearSec.toFixed(1)}s 완주 (${tierLabel})` : `${r.bossRushIdx + 1}관문 도전`} | 브레이크 ${r.bossBreaks}회`;
+        ? `[Pengu Pop: Igloo Squad] 👑 Boss Rush ${victory ? `${clearSec.toFixed(1)}s (${tierLabel})` : `Gate ${r.bossRushIdx + 1}`} | ${r.bossBreaks} Breaks`
+        : `[팽구 팝: 이글루 수비대] 👑 보스 러시 ${victory ? `${clearSec.toFixed(1)}s 완주 (${tierLabel})` : `${r.bossRushIdx + 1}관문 도전`} | 브레이크 ${r.bossBreaks}회`;
       if (victory) sfx.stageClear();
       else sfx.gameOver();
       this.el.modalTitle.textContent = isEn()
@@ -5016,8 +5164,8 @@ class IglooDefenseApp {
             ? `${modeTag}All 36 Stages · ${countTotalStars(this.save)}/216★`
             : `${modeTag}전 36스테이지 완주 · 누적 별 ${countTotalStars(this.save)}/216★`;
           this.lastShareText = isEn()
-            ? `[Igloo Defense] 🎉 ${modeTag}All 36 Stages Cleared! (⭐ ${countTotalStars(this.save)}/216★)`
-            : `[이글루 디펜스] 🎉 ${modeTag}전 36스테이지 정복! (⭐ ${countTotalStars(this.save)}/216★)`;
+            ? `[Pengu Pop: Igloo Squad] 🎉 ${modeTag}All 36 Stages Cleared! (⭐ ${countTotalStars(this.save)}/216★)`
+            : `[팽구 팝: 이글루 수비대] 🎉 ${modeTag}전 36스테이지 정복! (⭐ ${countTotalStars(this.save)}/216★)`;
           this.el.modalTitle.textContent = r.isHard
             ? isEn()
               ? "💀 Hard Mode Complete!"

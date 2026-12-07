@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>이글루 디펜스: 극지 대침공</title>
+  <title>팽구 팝: 이글루 수비대</title>
   <link id="app-manifest" rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#228be6" />
-  <meta name="description" content="Defend your igloo across 36 stages against Seals, Snow Cats & Polar Bears with an adorable penguin legion!" />
+  <meta name="description" content="귀여운 펭귄 친구들과 물개·눈고양이·북극곰으로부터 포근한 이글루를 지키는 극지 라인 디펜스!" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Igloo Defense: Polar Invasion" />
-  <meta property="og:description" content="36-Stage 2D Polar Line Defense with 24 characters, Tactical Drops, Boss Breaks & Arctic Blessings." />
-  <meta property="og:image" content="./assets/icon-512.png" />
+  <meta property="og:title" content="팽구 팝: 이글루 수비대 | Pengu Pop: Igloo Squad" />
+  <meta property="og:description" content="Team up with chubby penguins to guard your cozy igloo across 36 stages!" />
+  <meta property="og:image" content="./assets/og_cover.jpg" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E" />
   <script>
@@ -39,10 +39,38 @@
       } catch (_) {}
     })();
   </script>
-  <script defer src="./syk-pulse.js?v=9p7" data-game-id="igloo"></script>
-  <link rel="stylesheet" href="./style.css?v=9p7" />
+  <script defer src="./syk-pulse.js?v=9p8" data-game-id="igloo"></script>
+  <link rel="stylesheet" href="./style.css?v=9p8" />
 </head>
 <body>
+  <!-- ==================== STORYBOOK INTRO SCREEN ==================== -->
+  <section id="intro-screen" class="intro-screen" data-i18n-aria="intro.aria" aria-label="인트로 타이틀 화면">
+    <div class="intro-bg-clip" aria-hidden="true">
+      <img class="intro-bg-img" src="./assets/intro_keyart.webp?v=9p8" alt="" aria-hidden="true" fetchpriority="high" />
+    </div>
+    <div class="intro-aurora-veil" aria-hidden="true"></div>
+    <canvas id="intro-snow-canvas" class="intro-snow-canvas" aria-hidden="true"></canvas>
+    <div class="intro-top-bar">
+      <span class="intro-ver-pill">❄️ v1.4</span>
+      <div class="intro-top-actions">
+        <button id="btn-intro-lang" class="intro-mini-btn" type="button" data-i18n-title="intro.lang_tip" title="언어 전환">🌐 EN</button>
+        <button id="btn-intro-sfx" class="intro-mini-btn" type="button" data-i18n-title="tip.sfx" title="효과음 토글">🔊</button>
+      </div>
+    </div>
+    <div class="intro-center">
+      <span class="intro-badge" data-i18n="intro.badge">❄️ 포근포근 극지 라인 디펜스</span>
+      <div class="intro-logo-lockup">
+        <span class="intro-crown" aria-hidden="true">👑</span>
+        <h1 class="intro-title-main" data-i18n="intro.main">팽구 팝</h1>
+        <div class="intro-title-sub" data-i18n="intro.sub">이글루 수비대</div>
+      </div>
+    </div>
+    <div class="intro-bottom">
+      <button id="btn-intro-play" class="intro-play-btn" type="button" data-i18n="intro.play">🐧 놀러가기!</button>
+      <p class="intro-tap-hint" data-i18n="intro.tap_hint">화면을 탭하거나 버튼을 눌러 시작하세요 ✨</p>
+    </div>
+  </section>
+
   <!-- ==================== LOBBY SCREEN ==================== -->
   <main id="lobby-screen" class="screen">
     <div class="lobby-shell">
@@ -65,15 +93,15 @@
           <div id="hero-banner" class="hero-banner">
             <div id="hero-emblem-badge" class="hero-emblem-badge hidden" data-i18n="hero.emblem">👑 전설의 개척자</div>
             <div class="hero-art">
-              <img class="hero-igloo" src="./assets/igloo.webp?v=9p7" alt="이글루" />
+              <img class="hero-igloo" src="./assets/igloo.webp?v=9p8" alt="이글루" />
               <div class="hero-mascot">
-                <img src="./assets/penguin_emperor.webp?v=9p7" alt="황제 펭귄" />
+                <img src="./assets/penguin_emperor.webp?v=9p8" alt="황제 펭귄" />
               </div>
             </div>
             <div class="hero-copy">
-              <span class="sub-tag" data-i18n="hero.subtag">2D POLAR LINE DEFENSE · 36 STAGES</span>
-              <h1 data-i18n="hero.title">이글루 디펜스: 극지 대침공</h1>
-              <p data-i18n="hero.desc">물개·고양이·북극곰 연합군과 3대 제왕 보스를 귀여운 펭귄 군단으로 막아내세요!</p>
+              <span class="sub-tag" data-i18n="hero.subtag">COZY POLAR DEFENSE · 36 STAGES</span>
+              <h1 data-i18n="hero.title">팽구 팝: 이글루 수비대</h1>
+              <p data-i18n="hero.desc">귀여운 펭귄 친구들과 물개·눈고양이·북극곰으로부터 포근한 이글루를 지켜요!</p>
               <div class="hero-stats">
                 <div class="stat-pill gold"><span aria-hidden="true">🌟</span> <span data-i18n="hero.gold">황금 생선</span> <strong id="lobby-gold">0</strong></div>
                 <div class="stat-pill"><span aria-hidden="true">🏆</span> <span data-i18n="hero.best">최고 기록</span> <strong id="lobby-best">도전 전</strong></div>
@@ -338,10 +366,10 @@
     </div>
   </div>
 
-  <script type="module" src="./game.js?v=9p7"></script>
+  <script type="module" src="./game.js?v=9p8"></script>
   <script>
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register("./sw.js?v=9p7").catch(function () {});
+      navigator.serviceWorker.register("./sw.js?v=9p8").catch(function () {});
     }
   </script>
 </body>

@@ -1,4 +1,4 @@
-# Igloo Defense: Polar Invasion
+# Pengu Pop: Igloo Squad (팽구 팝: 이글루 수비대)
 
 36-stage 2D polar line defense game featuring 6 Penguin units, 18 enemy units across 3 tribes (Seals, Snow Cats, Polar Bears), unique Boss AoE skills, Tactical Drops, Boss Breaks, Arctic Blessings, Hard Mode, Endless Survival, and Boss Rush.
 

@@ -1,7 +1,7 @@
 {
-  "name": "Igloo Defense: Polar Invasion",
-  "short_name": "Igloo Defense",
-  "description": "36-Stage 2D Polar Line Defense with 24 characters, Tactical Drops, Boss Breaks & Arctic Blessings.",
+  "name": "Pengu Pop: Igloo Squad",
+  "short_name": "Pengu Pop",
+  "description": "Team up with chubby penguins to guard your cozy igloo from Seals, Snow Cats & Polar Bears!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
