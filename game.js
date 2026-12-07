@@ -45,16 +45,16 @@ import {
   countModeStars,
   countTotalStars,
   getCodexEnemyReward,
-} from "./data.js?v=9p8";
-import { sfx } from "./audio.js?v=9p8";
+} from "./data.js?v=9p9";
+import { sfx } from "./audio.js?v=9p9";
 import {
   SKILL_SHAKE_POWER,
   ensureVfxKinds,
   createSkillVfx,
   drawCasterWithAfterimages,
   updateAndDrawSkillVfx,
-} from "./vfx.js?v=9p8";
-import { IglooAds } from "./ads.js?v=9p8";
+} from "./vfx.js?v=9p9";
+import { IglooAds } from "./ads.js?v=9p9";
 import {
   getLang,
   setLang,
@@ -78,13 +78,18 @@ import {
   trAttendanceLabel,
   getGuidePages,
   applyDomI18n,
-} from "./i18n.js?v=9p8";
+} from "./i18n.js?v=9p9";
 
 const SAVE_KEY = "igloo_defense_save_v1";
 const TUTORIAL_KEY = "igloo_defense_tutorial_v1";
 const SPEED_KEY = "igloo_defense_speed_v1";
 const ORIENT_HINT_KEY = "igloo_defense_orient_done_v1";
 const ATT_DOUBLE_DATE_KEY = "igloo_att_double_date";
+
+const ICON_PAUSE_SVG =
+  '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.2" y="1.8" width="3.5" height="10.4" rx="1.4" fill="currentColor"/><rect x="8.3" y="1.8" width="3.5" height="10.4" rx="1.4" fill="currentColor"/></svg>';
+const ICON_PLAY_SVG =
+  '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.2 2.2c0-.8.9-1.3 1.6-.9l7.1 4.8c.6.4.6 1.3 0 1.7l-7.1 4.8c-.7.5-1.6 0-1.6-.9V2.2z" fill="currentColor"/></svg>';
 
 function loadSavedSpeed() {
   try {
@@ -331,6 +336,7 @@ class IglooDefenseApp {
       hudStageSub: document.getElementById("hud-stage-sub"),
       hudEnvPill: document.getElementById("hud-env-pill"),
       hudRemain: document.getElementById("hud-remain"),
+      hudWaveFill: document.getElementById("hud-wave-fill"),
       hudSilver: document.getElementById("hud-silver"),
       hudGold: document.getElementById("hud-gold"),
       hudIglooHp: document.getElementById("hud-igloo-hp"),
@@ -657,7 +663,7 @@ class IglooDefenseApp {
     this.el.btnPause.addEventListener("click", () => {
       if (!this.run || this.run.ended) return;
       this.run.paused = !this.run.paused;
-      this.el.btnPause.textContent = this.run.paused ? "▶" : "⏸";
+      this.el.btnPause.innerHTML = this.run.paused ? ICON_PLAY_SVG : ICON_PAUSE_SVG;
       const lbl = this.run.paused ? t("tip.resume") : t("tip.pause");
       this.el.btnPause.setAttribute("aria-label", lbl);
       this.el.btnPause.setAttribute("title", lbl);
@@ -1910,7 +1916,7 @@ class IglooDefenseApp {
       igloo: "./assets/igloo.webp",
       p_emperor: "./assets/penguin_emperor.webp",
     };
-    const ver = "9p8";
+    const ver = "9p9";
     let loaded = 0;
     const keys = Object.keys(lobbyManifest);
     keys.forEach((key) => {
@@ -1953,7 +1959,7 @@ class IglooDefenseApp {
   }
 
   _ensureUnitAssets(unitKeys = [], { lowPriority = false } = {}) {
-    const ver = "9p8";
+    const ver = "9p9";
     const tasks = [];
 
     for (const uk of unitKeys) {
@@ -2036,7 +2042,7 @@ class IglooDefenseApp {
     if (!lowPriority) {
       this._activeUnitKeys = new Set(unitKeys);
     }
-    return Promise.all([this._ensureUnitAssets(unitKeys, { lowPriority }), ensureVfxKinds(fxKinds, "9p8")]);
+    return Promise.all([this._ensureUnitAssets(unitKeys, { lowPriority }), ensureVfxKinds(fxKinds, "9p9")]);
   }
 
   _scheduleNextStagePrefetch(stageIdx) {
@@ -2245,9 +2251,12 @@ class IglooDefenseApp {
         box.appendChild(coach);
       }
 
-      // Difficulty toggle + combined 216★ Star milestone summary bar
+      // Compact top hub: Difficulty toggle + combined 216★ Star milestone summary bar
       const normStars = countModeStars(this.save, false);
       const hardStars = countModeStars(this.save, true);
+      const topHub = document.createElement("div");
+      topHub.className = "stage-top-hub";
+
       const diffRow = document.createElement("div");
       diffRow.className = "diff-toggle-row";
       diffRow.innerHTML = `
@@ -2276,7 +2285,7 @@ class IglooDefenseApp {
         persistSave(this.save);
         this._renderLobby();
       });
-      box.appendChild(diffRow);
+      topHub.appendChild(diffRow);
 
       const starRow = document.createElement("div");
       starRow.className = "star-bar-row";
@@ -2285,18 +2294,19 @@ class IglooDefenseApp {
       const bonusRep = this._ensureDailyBonusReplays();
       const bonusBadge = `<span class="stage-bonus-pill" title="${isEn() ? "100% Gold on cleared stage replays (resets daily)" : "클리어 스테이지 재도전 100% 보상 (매일 초기화)"}">🔥 ${bonusRep.remaining}/${DAILY_BONUS_REPLAY_MAX}</span>`;
       starRow.innerHTML = `
-        <span>⭐ ${claim.totalStars} / 216</span>
+        <span class="star-cnt">⭐ ${claim.totalStars}/216</span>
         <div class="star-bar-track"><div class="star-bar-fill" style="width:${starPct}%"></div></div>
         ${bonusBadge}
         ${
           claim.count > 0
             ? `<button class="star-claim-mini" type="button">${isEn() ? `🎁 Claim +${claim.gold}🌟` : `🎁 보상 +${claim.gold}🌟`}</button>`
-            : `<span>${nextMs ? (isEn() ? `Next ${nextMs.stars}★` : `다음 ${nextMs.stars}★`) : "👑 216★"}</span>`
+            : `<span class="star-next">${nextMs ? (isEn() ? `Next ${nextMs.stars}★` : `다음 ${nextMs.stars}★`) : "👑 216★"}</span>`
         }
       `;
       const miniClaim = starRow.querySelector(".star-claim-mini");
       if (miniClaim) miniClaim.addEventListener("click", () => this._claimAllRewards());
-      box.appendChild(starRow);
+      topHub.appendChild(starRow);
+      box.appendChild(topHub);
 
       const chBar = document.createElement("div");
       chBar.className = "chapter-bar";
@@ -2327,32 +2337,6 @@ class IglooDefenseApp {
 
       const envCur = getChapterEnv((this.selectedChapter || 0) + 1);
       const tEnvCur = trEnv((this.selectedChapter || 0) + 1, envCur);
-      const bestWave = this.save.endlessBestWave || 0;
-      const bestRush = this.save.bossRushBestSec || 0;
-      const endgameBar = document.createElement("div");
-      endgameBar.className = "endgame-bar";
-      endgameBar.innerHTML = `
-        <button id="btn-endless-mode" class="endgame-chip" type="button">
-          <span>${t("mode.endless")}</span>
-          <small>${bestWave > 0 ? (isEn() ? `Best W.${bestWave} · ${getEndlessTier(bestWave)}` : `최고 W.${bestWave} · ${getEndlessTier(bestWave)}`) : isEn() ? "Blessing every 5 waves" : "5웨이브마다 축복"}</small>
-        </button>
-        <button id="btn-boss-rush" class="endgame-chip rush" type="button">
-          <span>${t("mode.boss_rush")}</span>
-          <small>${bestRush > 0 ? (isEn() ? `Best ${bestRush.toFixed(1)}s · ${getBossRushTier(bestRush)}` : `최단 ${bestRush.toFixed(1)}s · ${getBossRushTier(bestRush)}`) : isEn() ? "6 Emperors Gauntlet" : "6대 제왕 연속 격파"}</small>
-        </button>
-      `;
-      endgameBar.querySelector("#btn-endless-mode").addEventListener("click", () => {
-        sfx.unlock();
-        sfx.rush();
-        this.startEndlessRun();
-      });
-      endgameBar.querySelector("#btn-boss-rush").addEventListener("click", () => {
-        sfx.unlock();
-        sfx.rush();
-        this.startBossRushRun();
-      });
-      box.appendChild(endgameBar);
-
       const curCh = CHAPTERS[this.selectedChapter] || CHAPTERS[0];
       const tCurCh = trChapter(curCh);
       const curHardUnlocked = isHardChapterUnlocked(this.save, curCh.id);
@@ -2394,9 +2378,10 @@ class IglooDefenseApp {
         const selected = this.selectedStageIdx === st.stage - 1;
         const bosses = st.stageBosses || [];
         const leadBoss = bosses[bosses.length - 1];
+        const bossDef = leadBoss ? ENEMY_TYPES[leadBoss.typeId] : null;
         const leadName = leadBoss ? trEnemyName(leadBoss.typeId, leadBoss.title) : "";
         const bossDesc = leadBoss
-          ? `${bosses.length > 1 ? `[${bosses.length}x] ` : ""}👑 ${isEn() ? leadName : leadBoss.title}`
+          ? `${bosses.length > 1 ? `[${bosses.length}x] ` : ""}${isEn() ? leadName : leadBoss.title}`
           : isEn()
             ? "No Boss"
             : "보스 없음";
@@ -2413,6 +2398,9 @@ class IglooDefenseApp {
         const starText = "★".repeat(starCnt) + "☆".repeat(Math.max(0, 3 - starCnt));
         const enemyTotal = Object.values(st.waves).reduce((a, b) => a + b, 0) + bosses.length;
         const counterText = isEn() ? "" : ` ${tribeInfo.counterHint}`;
+        const avatarHtml = bossDef
+          ? `<span class="stage-boss-avatar" aria-hidden="true"><img class="stage-boss-thumb" src="${bossDef.sprite}?v=9p9" alt="" loading="lazy" /></span>`
+          : `<span class="stage-boss-avatar" aria-hidden="true">👑</span>`;
 
         const card = document.createElement("button");
         card.type = "button";
@@ -2424,14 +2412,19 @@ class IglooDefenseApp {
             <span class="stage-stars">${starText}</span>
             <span class="stage-state">${cleared ? (isEn() ? "✅ Clear" : "✅ 클리어") : unlocked ? (isEn() ? "🔥 Open" : "🔥 도전") : isEn() ? "🔒 Lock" : "🔒 잠김"}</span>
           </div>
-          <div class="stage-sub">${trStageSub(st)}</div>
-          <div class="stage-tribes">
-            <span>${tribeInfo.badges}${counterText}</span>
+          <div class="stage-card-main">
+            ${avatarHtml}
+            <div class="stage-card-info">
+              <div class="stage-sub">${trStageSub(st)}</div>
+              <div class="stage-boss-line">👑 ${bossDesc}</div>
+              <div class="stage-tribes">
+                <span>${tribeInfo.badges}${counterText}</span>
+              </div>
+            </div>
           </div>
-          <div class="stage-boss-line">${bossDesc}</div>
           <div class="stage-reward-line">
             <span>${isEn() ? `${enemyTotal} foes` : `적 ${enemyTotal}마리`}</span>
-            <span>${rewardLabel}</span>
+            <span class="stage-gold-pill">${rewardLabel}</span>
           </div>
         `;
         card.addEventListener("click", () => {
@@ -2442,6 +2435,32 @@ class IglooDefenseApp {
         grid.appendChild(card);
       }
       box.appendChild(grid);
+
+      const bestWave = this.save.endlessBestWave || 0;
+      const bestRush = this.save.bossRushBestSec || 0;
+      const endgameBar = document.createElement("div");
+      endgameBar.className = "endgame-bar";
+      endgameBar.innerHTML = `
+        <button id="btn-endless-mode" class="endgame-chip" type="button">
+          <span>${t("mode.endless")}</span>
+          <small>${bestWave > 0 ? (isEn() ? `Best W.${bestWave} · ${getEndlessTier(bestWave)}` : `최고 W.${bestWave} · ${getEndlessTier(bestWave)}`) : isEn() ? "Blessing every 5 waves" : "5웨이브마다 축복"}</small>
+        </button>
+        <button id="btn-boss-rush" class="endgame-chip rush" type="button">
+          <span>${t("mode.boss_rush")}</span>
+          <small>${bestRush > 0 ? (isEn() ? `Best ${bestRush.toFixed(1)}s · ${getBossRushTier(bestRush)}` : `최단 ${bestRush.toFixed(1)}s · ${getBossRushTier(bestRush)}`) : isEn() ? "6 Emperors Gauntlet" : "6대 제왕 연속 격파"}</small>
+        </button>
+      `;
+      endgameBar.querySelector("#btn-endless-mode").addEventListener("click", () => {
+        sfx.unlock();
+        sfx.rush();
+        this.startEndlessRun();
+      });
+      endgameBar.querySelector("#btn-boss-rush").addEventListener("click", () => {
+        sfx.unlock();
+        sfx.rush();
+        this.startBossRushRun();
+      });
+      box.appendChild(endgameBar);
       return;
     }
 
@@ -2882,7 +2901,7 @@ class IglooDefenseApp {
     if (this.el.blessingModal) this.el.blessingModal.classList.remove("open");
     this.el.btnSpeed.textContent = `${savedSpeed}x`;
     this.el.btnSpeed.classList.toggle("active", savedSpeed === 2);
-    this.el.btnPause.textContent = "⏸";
+    this.el.btnPause.innerHTML = ICON_PAUSE_SVG;
     this.el.btnPause.setAttribute("aria-label", isEn() ? "Pause" : "일시정지");
     this.el.btnPause.classList.remove("active");
     if (this.el.fxStageSelect) this.el.fxStageSelect.value = String(startStageIdx + 1);
@@ -2968,7 +2987,7 @@ class IglooDefenseApp {
     ];
     this._activeUnitKeys = new Set(waveUnits);
     this._ensureUnitAssets(waveUnits).catch(() => {});
-    ensureVfxKinds(fxKinds, "9p8").catch(() => {});
+    ensureVfxKinds(fxKinds, "9p9").catch(() => {});
     r.enemyQueue = queue;
     r.stageTotalEnemies = queue.length;
     r.stageKilledEnemies = 0;
@@ -3000,7 +3019,7 @@ class IglooDefenseApp {
     this._activeUnitKeys = new Set(rushUnits);
     this._ensureUnitAssets(rushUnits).catch(() => {});
     const rushFx = BOSS_AOE_SKILLS[gate.typeId]?.fxKind;
-    if (rushFx) ensureVfxKinds([rushFx], "9p8").catch(() => {});
+    if (rushFx) ensureVfxKinds([rushFx], "9p9").catch(() => {});
     r.enemyQueue = queue;
     r.stageTotalEnemies = queue.length;
     r.stageKilledEnemies = 0;
@@ -5345,11 +5364,16 @@ class IglooDefenseApp {
       }
     }
     this.el.hudRemain.textContent = isEn() ? `Foes ${remain}` : `적 ${remain}`;
+    if (this.el.hudWaveFill) {
+      const totalFoes = Math.max(1, r.stageTotalEnemies || remain || 1);
+      const wavePct = Math.max(0, Math.min(100, ((totalFoes - remain) / totalFoes) * 100));
+      this.el.hudWaveFill.style.width = `${wavePct}%`;
+    }
     this.el.hudSilver.textContent = Math.floor(r.silverFish).toLocaleString();
     this.el.hudGold.textContent = (this.save.goldFish + r.earnedGold).toLocaleString();
     this.el.hudIglooHp.textContent = `${Math.ceil(r.iglooHp)}/${r.iglooMaxHp}`;
+    const hpPct = Math.max(0, Math.min(100, (r.iglooHp / Math.max(1, r.iglooMaxHp)) * 100));
     if (this.el.hudIglooFill) {
-      const hpPct = Math.max(0, Math.min(100, (r.iglooHp / r.iglooMaxHp) * 100));
       this.el.hudIglooFill.style.width = `${hpPct}%`;
     }
     if (this.el.hudFeverFill) {
@@ -5358,6 +5382,8 @@ class IglooDefenseApp {
     }
     if (this.el.hudHpPill) {
       this.el.hudHpPill.classList.toggle("fever-on", r.feverActive > 0);
+      this.el.hudHpPill.classList.toggle("hp-mid", hpPct <= 55 && hpPct > 25);
+      this.el.hudHpPill.classList.toggle("hp-low", hpPct <= 25);
     }
 
     // Multi-boss HP bar + Cast/Groggy break gauge
@@ -5411,6 +5437,8 @@ class IglooDefenseApp {
     }
 
     // Active skills
+    const hasteMult = 1 - Math.min(0.45, (this.save.meta?.skillHaste || 0) * 0.04);
+    const blizMaxCd = Math.max(8, 25 * hasteMult);
     const bBtn = this.el.btnBlizzard;
     bBtn.disabled = r.blizzardCd > 0;
     bBtn.innerHTML =
@@ -5418,8 +5446,10 @@ class IglooDefenseApp {
         ? `<span class="sk-ico">❄️</span><span class="sk-lbl">${t("skill.blizzard")}</span><small>${Math.ceil(r.blizzardCd)}s</small>`
         : `<span class="sk-ico">❄️</span><span class="sk-lbl">${t("skill.blizzard")}</span><small>${t("skill.ready")}</small>`;
     bBtn.classList.toggle("ready", r.blizzardCd <= 0);
+    bBtn.style.setProperty("--sk-cd", String(r.blizzardCd > 0 ? Math.min(100, Math.max(0, (r.blizzardCd / blizMaxCd) * 100)) : 0));
 
     const rushUnlocked = r.runMode !== "campaign" || st.stage >= 3;
+    const rushMaxCd = Math.max(10, 35 * hasteMult);
     const rBtn = this.el.btnRush;
     rBtn.disabled = !rushUnlocked || r.rushCd > 0;
     if (!rushUnlocked) {
@@ -5430,6 +5460,7 @@ class IglooDefenseApp {
       rBtn.innerHTML = `<span class="sk-ico">🔥</span><span class="sk-lbl">${t("skill.rush")}</span><small>${t("skill.ready")}</small>`;
     }
     rBtn.classList.toggle("ready", rushUnlocked && r.rushCd <= 0);
+    rBtn.style.setProperty("--sk-cd", String(rushUnlocked && r.rushCd > 0 ? Math.min(100, Math.max(0, (r.rushCd / rushMaxCd) * 100)) : 0));
 
     // Internal 5 upgrade buttons
     this.el.inUpgradeBar.querySelectorAll(".in-upg-btn").forEach((btn) => {
@@ -5444,7 +5475,7 @@ class IglooDefenseApp {
       const valText = isEn() ? def.valueText(lv).replace("종", "") : def.valueText(lv);
       btn.innerHTML = `
         <span class="u-top">${def.icon} ${trInUpgLabel(id, def)}</span>
-        <span class="u-mid">Lv.${lv} · ${valText}</span>
+        <span class="u-mid"><span class="u-lv">Lv.${lv}</span><span class="u-val">${valText}</span></span>
         <span class="u-cost">${isMax ? "MAX" : `🐟 ${cost}`}</span>
       `;
     });
@@ -5476,7 +5507,7 @@ class IglooDefenseApp {
               ? `Tap to Tactical Drop (${cfg.cost}🐟)`
               : `탭하여 긴급 출격 (${cfg.cost}🐟)`
             : "";
-          return `<button type="button" class="prob-pill drop-btn" data-drop-id="${id}" title="${titleTxt}"><span>${trPenguinShort(id, PENGUIN_TYPES[id].name.replace(" 펭귄", ""))}</span> <strong>${Math.round(p * 100)}%</strong> <em class="drop-cost"></em></button>`;
+          return `<button type="button" class="prob-pill drop-btn drop-card" data-drop-id="${id}" title="${titleTxt}"><span class="drop-cd-veil" aria-hidden="true"></span><span class="drop-avatar"><img class="drop-sprite" src="${PENGUIN_TYPES[id].sprite}?v=9p9" alt="" aria-hidden="true" /><strong class="drop-pct">${Math.round(p * 100)}%</strong></span><span class="drop-meta"><span class="drop-name">${trPenguinShort(id, PENGUIN_TYPES[id].name.replace(" 펭귄", ""))}</span><em class="drop-cost"></em></span></button>`;
         })
         .join("");
       this.el.spawnProbStrip.innerHTML = relicBadges + blessingBadges + probHtml;
@@ -5484,13 +5515,15 @@ class IglooDefenseApp {
     this.el.spawnProbStrip.querySelectorAll("[data-drop-id]").forEach((btn) => {
       const id = btn.dataset.dropId;
       const cfg = TACTICAL_DROP_CONFIG?.[id];
-      const pctEl = btn.querySelector("strong");
+      const pctEl = btn.querySelector(".drop-pct");
       const costEl = btn.querySelector(".drop-cost");
       if (pctEl && probs[id] != null) {
         const pctTxt = `${Math.round(probs[id] * 100)}%`;
         if (pctEl.textContent !== pctTxt) pctEl.textContent = pctTxt;
       }
       const cd = r.dropCds?.[id] || 0;
+      const cdPct = cfg && cfg.cd > 0 && cd > 0 ? Math.min(100, Math.max(0, (cd / cfg.cd) * 100)) : 0;
+      btn.style.setProperty("--cd-pct", cdPct.toFixed(1));
       const canAfford = cfg && r.silverFish >= cfg.cost;
       const canDrop = cfg && cd <= 0 && canAfford && r.allies.length < 58;
       btn.classList.toggle("on-cd", cd > 0);
@@ -5598,25 +5631,22 @@ class IglooDefenseApp {
 
     const env = getChapterEnv(this.run?.chapterId || 1);
 
-    // Extended chapter-matched sky above WORLD(0) & extended snow below WORLD(HEIGHT)
+    // Extended chapter-matched sky above WORLD(0) & extended ground/sea below WORLD(HEIGHT)
     if (minWorldY < 0) {
-      const skyTopExt = ctx.createLinearGradient(0, minWorldY, 0, 8);
-      skyTopExt.addColorStop(0, env.skyTop);
-      skyTopExt.addColorStop(1, env.skyTop);
-      ctx.fillStyle = skyTopExt;
-      ctx.fillRect(minWorldX, minWorldY, maxWorldX - minWorldX, 10 - minWorldY);
+      ctx.fillStyle = env.skyTop;
+      ctx.fillRect(minWorldX, minWorldY, maxWorldX - minWorldX, 4 - minWorldY);
     }
 
-    const extSnow = ctx.createLinearGradient(0, WORLD.HEIGHT - 60, 0, Math.max(WORLD.HEIGHT + 40, maxWorldY));
-    extSnow.addColorStop(0, env.snowBot);
-    extSnow.addColorStop(1, env.snowBot);
-    ctx.fillStyle = extSnow;
-    ctx.fillRect(minWorldX, WORLD.HEIGHT - 2, maxWorldX - minWorldX, Math.max(40, maxWorldY - WORLD.HEIGHT + 20));
-
-    // Seamless horizontal extension by stretching edge 1px vertical strips of staticBgCanvas
     this._ensureChapterBg(this.run?.chapterId || 1);
     const sW = this.staticBgCanvas.width;
     const sH = this.staticBgCanvas.height;
+
+    if (maxWorldY > WORLD.HEIGHT - 2) {
+      ctx.fillStyle = env.snowBot;
+      ctx.fillRect(minWorldX, WORLD.HEIGHT - 2, maxWorldX - minWorldX, Math.max(40, maxWorldY - WORLD.HEIGHT + 24));
+    }
+
+    // Seamless horizontal extension by stretching edge 1px vertical strips of staticBgCanvas
     if (minWorldX < 0 && sW > 1) {
       ctx.drawImage(this.staticBgCanvas, 0, 0, 1, sH, minWorldX, 0, -minWorldX + 1, WORLD.HEIGHT);
     }
@@ -5627,7 +5657,7 @@ class IglooDefenseApp {
     // 1. Pre-rendered storybook arctic scenery
     ctx.drawImage(this.staticBgCanvas, 0, 0, WORLD.WIDTH, WORLD.HEIGHT);
 
-    // Extend bottom row pixel-for-pixel downward so snow (left) & sea cove (right) never split behind dock
+    // Extend bottom 1px row downward pixel-for-pixel across full width so snow & sea continue seamlessly in portrait
     if (sW > 1 && sH > 1 && maxWorldY > WORLD.HEIGHT - 2) {
       ctx.drawImage(
         this.staticBgCanvas,
@@ -5640,15 +5670,24 @@ class IglooDefenseApp {
         WORLD.WIDTH,
         Math.max(40, maxWorldY - WORLD.HEIGHT + 24)
       );
+      if (minWorldX < 0) {
+        ctx.drawImage(this.staticBgCanvas, 0, sH - 1, 1, 1, minWorldX, WORLD.HEIGHT - 1, -minWorldX + 1, Math.max(40, maxWorldY - WORLD.HEIGHT + 24));
+      }
+      if (maxWorldX > WORLD.WIDTH) {
+        ctx.drawImage(this.staticBgCanvas, sW - 1, sH - 1, 1, 1, WORLD.WIDTH - 1, WORLD.HEIGHT - 1, maxWorldX - WORLD.WIDTH + 2, Math.max(40, maxWorldY - WORLD.HEIGHT + 24));
+      }
     }
 
-    // Soften top horizon edge (y=0) when portrait extended sky is visible above staticBgCanvas
+    // Soften top horizon edge (y=0) using matching transparent RGB (never rgba(0,0,0,0) which muddies gradients)
     if (minWorldY < 0) {
-      const feather = ctx.createLinearGradient(0, -2, 0, 26);
+      const n = parseInt(String(env.skyTop || "#9abae8").replace("#", ""), 16);
+      const skyTopZero = `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, 0)`;
+      const feather = ctx.createLinearGradient(0, -10, 0, 56);
       feather.addColorStop(0, env.skyTop);
-      feather.addColorStop(1, "rgba(0, 0, 0, 0)");
+      feather.addColorStop(0.32, env.skyTop);
+      feather.addColorStop(1, skyTopZero);
       ctx.fillStyle = feather;
-      ctx.fillRect(minWorldX, -2, maxWorldX - minWorldX, 28);
+      ctx.fillRect(minWorldX, -10, maxWorldX - minWorldX, 68);
     }
 
     // Ch.3 Deep Glacier Ice Floor Zone (x: 420..660)
@@ -6335,34 +6374,43 @@ class IglooDefenseApp {
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2;
       ctx.lineJoin = "round";
+      ctx.lineCap = "round";
       for (const poly of polys) {
         ctx.beginPath();
         ctx.moveTo(poly.pts[0][0], poly.pts[0][1]);
-        for (let i = 1; i < poly.pts.length; i++) ctx.lineTo(poly.pts[i][0], poly.pts[i][1]);
-        ctx.closePath();
+        for (let i = 1; i < poly.pts.length - 1; i++) {
+          // Skip flat y=500 bottom edge so portrait mode never shows a hard rectangle cutoff
+          if (poly.pts[i - 1][1] >= 499 && poly.pts[i][1] >= 499) {
+            ctx.moveTo(poly.pts[i][0], poly.pts[i][1]);
+          } else {
+            ctx.lineTo(poly.pts[i][0], poly.pts[i][1]);
+          }
+        }
         ctx.stroke();
       }
     };
 
     ctx.save();
-    drawRockCluster(
-      [
-        { col: "#f4faff", pts: [[0, 444], [38, 434], [82, 466], [98, 500], [0, 500]] },
-        { col: "#b4d2eb", pts: [[38, 434], [82, 466], [98, 500], [44, 500], [48, 464]] },
-        { col: "#dbeeff", pts: [[74, 468], [108, 456], [134, 480], [126, 500], [82, 500]] },
-        { col: "#9fc3e4", pts: [[108, 456], [134, 480], [126, 500], [106, 500]] },
-      ],
-      "rgba(90, 128, 168, 0.7)"
-    );
+    if (!this.view?.isPortrait) {
+      drawRockCluster(
+        [
+          { col: "#f4faff", pts: [[0, 444], [38, 434], [82, 466], [98, 502], [0, 502]] },
+          { col: "#b4d2eb", pts: [[38, 434], [82, 466], [98, 502], [44, 502], [48, 464]] },
+          { col: "#dbeeff", pts: [[74, 468], [108, 456], [134, 480], [126, 502], [82, 502]] },
+          { col: "#9fc3e4", pts: [[108, 456], [134, 480], [126, 502], [106, 502]] },
+        ],
+        "rgba(90, 128, 168, 0.7)"
+      );
 
-    drawRockCluster(
-      [
-        { col: "#dbeeff", pts: [[1000, 442], [954, 452], [916, 482], [902, 500], [1000, 500]] },
-        { col: "#9ec4e5", pts: [[954, 452], [916, 482], [902, 500], [952, 500], [948, 474]] },
-        { col: "#f2f8ff", pts: [[912, 474], [886, 468], [866, 488], [872, 500], [908, 500]] },
-      ],
-      "rgba(90, 128, 168, 0.7)"
-    );
+      drawRockCluster(
+        [
+          { col: "#dbeeff", pts: [[1000, 442], [954, 452], [916, 482], [902, 502], [1000, 502]] },
+          { col: "#9ec4e5", pts: [[954, 452], [916, 482], [902, 502], [952, 502], [948, 474]] },
+          { col: "#f2f8ff", pts: [[912, 474], [886, 468], [866, 488], [872, 502], [908, 502]] },
+        ],
+        "rgba(90, 128, 168, 0.7)"
+      );
+    }
 
     if (r.rushActive > 0) {
       ctx.fillStyle = "rgba(255, 212, 59, 0.45)";
