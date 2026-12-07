@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>이글루 디펜스: 극지 대침공</title>
+  <link id="app-manifest" rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#228be6" />
+  <meta name="description" content="Defend your igloo across 36 stages against Seals, Snow Cats & Polar Bears with an adorable penguin legion!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Igloo Defense: Polar Invasion" />
+  <meta property="og:description" content="36-Stage 2D Polar Line Defense with 24 characters, Tactical Drops, Boss Breaks & Arctic Blessings." />
+  <meta property="og:image" content="./assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var h = (location && location.hostname) || "";
+        var q = new URLSearchParams((location && location.search) || "");
+        var isLocal = !h || h === "localhost" || /^127\./.test(h) || /^192\.168\./.test(h) || /^10\./.test(h) || /\.local$/i.test(h);
+        if (isLocal && q.get("dev") === "1") return;
+        var isPortal = /(itch\.io|itch\.zone|hwcdn\.net|crazygames\.com|gamemonetize\.co|poki-gdn\.com)$/i.test(h);
+        var extIframe = false;
+        try {
+          extIframe = window.self !== window.top && !isLocal && h !== "tty-syk-354a6.web.app";
+        } catch (_) {
+          extIframe = true;
+        }
+        var isNative = Boolean(
+          (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+            window.TossAds ||
+            window.ReactNativeWebView
+        );
+        var isDedicatedHost = !isLocal && h !== "tty-syk-354a6.web.app" && q.get("dev") !== "1";
+        if (q.get("release") === "1" || isPortal || isNative || extIframe || isDedicatedHost) {
+          document.documentElement.classList.add("release-mode");
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script defer src="./syk-pulse.js?v=9p7" data-game-id="igloo"></script>
+  <link rel="stylesheet" href="./style.css?v=9p7" />
+</head>
+<body>
+  <!-- ==================== LOBBY SCREEN ==================== -->
+  <main id="lobby-screen" class="screen">
+    <div class="lobby-shell">
+      <nav class="lobby-nav" data-i18n-aria="aria.nav" aria-label="상단 메뉴">
+        <div class="nav-links">
+          <a class="pill-link hub-back-link" href="/" data-i18n="nav.back">← sykhub</a>
+          <span class="pill-link version-pill">❄️ v1.4</span>
+        </div>
+        <div class="lobby-nav-actions">
+          <button id="btn-daily-lobby" class="ghost-btn daily-nav-btn" type="button" data-i18n-title="tip.daily" title="일일 미션 및 7일 출석">📅 <span class="nav-lbl" data-i18n="nav.daily">일일·출석</span><span id="daily-nav-dot" class="tab-dot hidden"></span></button>
+          <button id="btn-bgm-lobby" class="ghost-btn" type="button" data-i18n-title="tip.bgm" title="배경음악 토글">🎵 <span class="nav-lbl">BGM ON</span></button>
+          <button id="btn-sfx-lobby" class="ghost-btn" type="button" data-i18n-title="tip.sfx" title="효과음 토글">🔊 <span class="nav-lbl">SFX ON</span></button>
+          <button id="btn-settings-lobby" class="ghost-btn" type="button" data-i18n-title="tip.settings" title="설정 및 세이브 백업">⚙️ <span class="nav-lbl" data-i18n="nav.settings">설정</span></button>
+          <button id="btn-tutorial-lobby" class="ghost-btn" type="button" data-i18n-title="tip.guide" title="게임 가이드">❓ <span class="nav-lbl" data-i18n="nav.guide">가이드</span></button>
+        </div>
+      </nav>
+
+      <div class="lobby-grid">
+        <section class="hero-pane">
+          <div id="hero-banner" class="hero-banner">
+            <div id="hero-emblem-badge" class="hero-emblem-badge hidden" data-i18n="hero.emblem">👑 전설의 개척자</div>
+            <div class="hero-art">
+              <img class="hero-igloo" src="./assets/igloo.webp?v=9p7" alt="이글루" />
+              <div class="hero-mascot">
+                <img src="./assets/penguin_emperor.webp?v=9p7" alt="황제 펭귄" />
+              </div>
+            </div>
+            <div class="hero-copy">
+              <span class="sub-tag" data-i18n="hero.subtag">2D POLAR LINE DEFENSE · 36 STAGES</span>
+              <h1 data-i18n="hero.title">이글루 디펜스: 극지 대침공</h1>
+              <p data-i18n="hero.desc">물개·고양이·북극곰 연합군과 3대 제왕 보스를 귀여운 펭귄 군단으로 막아내세요!</p>
+              <div class="hero-stats">
+                <div class="stat-pill gold"><span aria-hidden="true">🌟</span> <span data-i18n="hero.gold">황금 생선</span> <strong id="lobby-gold">0</strong></div>
+                <div class="stat-pill"><span aria-hidden="true">🏆</span> <span data-i18n="hero.best">최고 기록</span> <strong id="lobby-best">도전 전</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="lobby-cta">
+            <button id="btn-start-game" class="start-btn" type="button" data-i18n="hero.start_default">
+              🐧 출격하기! (Stage 1 ~ 36)
+            </button>
+          </footer>
+
+          <div class="hero-dev-footer" data-i18n-aria="aria.dev_footer" aria-label="아트 및 도감 바로가기">
+            <a class="dev-mini-link temp-gallery-link" href="/sns-media/igloo_defense_concept/">
+              <span class="temp-badge" data-i18n="hero.tmp">임시</span>🖼️ <span data-i18n="hero.gallery_art">컨셉아트 갤러리</span>
+            </a>
+            <a class="dev-mini-link temp-gallery-link" href="./anim-compare.html">
+              <span class="temp-badge" data-i18n="hero.tmp">임시</span>🎬 <span data-i18n="hero.gallery_vfx">24종 도감 · VFX 갤러리</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="meta-panel" data-i18n-aria="aria.meta_panel" aria-label="영구 강화">
+          <div class="panel-top">
+            <div class="tabs" role="tablist">
+              <button id="tab-stage-btn" class="tab-btn active" type="button" role="tab" data-i18n="tab.stages">🗺️ 스테이지</button>
+              <button id="tab-core-btn" class="tab-btn" type="button" role="tab" data-i18n="tab.core">⚡ 영구강화</button>
+              <button id="tab-prob-btn" class="tab-btn" type="button" role="tab" data-i18n="tab.prob">🎲 확률UP</button>
+              <button id="tab-relic-btn" class="tab-btn" type="button" role="tab"><span data-i18n="tab.relics">🏺 유물·업적</span> <span id="tab-relic-dot" class="tab-dot hidden"></span></button>
+            </div>
+          </div>
+
+          <div id="meta-upgrade-list" class="meta-grid"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== BATTLE SCREEN ==================== -->
+  <main id="battle-screen" class="screen hidden">
+    <div class="battle-wrap">
+      <!-- Fullscreen Battlefield Canvas -->
+      <div id="stage-viewport" class="stage-viewport">
+        <canvas id="game-canvas" width="1000" height="500"></canvas>
+
+        <!-- Sandbox / Dream Loop Panel -->
+        <aside id="fx-debug-panel" class="fx-debug-panel hidden" data-i18n-aria="aria.fx_panel" aria-label="실시간 연출 및 샌드박스 패널">
+          <div class="fx-head">
+            <strong data-i18n="fx.title">🎛️ 실시간 연출 · 샌드박스</strong>
+            <button id="btn-fx-close" class="fx-close-btn" type="button" data-i18n-aria="fx.close_aria" aria-label="패널 닫기">✕</button>
+          </div>
+          <button id="btn-fx-classic" class="fx-toggle-btn" type="button" data-i18n="fx.dream_on">✨ Dream Loop 그래픽 ON</button>
+          <label class="fx-row">
+            <span data-i18n="fx.aurora">오로라 광량</span>
+            <input id="fx-aurora" type="range" min="0" max="1.8" step="0.1" value="1.0" />
+            <em id="fx-aurora-val">100%</em>
+          </label>
+          <label class="fx-row">
+            <span data-i18n="fx.snow">눈송이 밀도</span>
+            <input id="fx-snow" type="range" min="0" max="2.5" step="0.1" value="1.0" />
+            <em id="fx-snow-val">100%</em>
+          </label>
+          <label class="fx-row">
+            <span data-i18n="fx.juice">타격 연출</span>
+            <input id="fx-juice" type="range" min="0" max="2.0" step="0.1" value="1.0" />
+            <em id="fx-juice-val">100%</em>
+          </label>
+          <label class="fx-row">
+            <span data-i18n="fx.tempo">전투 템포</span>
+            <input id="fx-tempo" type="range" min="0.7" max="1.6" step="0.1" value="1.0" />
+            <em id="fx-tempo-val">1.0x</em>
+          </label>
+          <label class="fx-stage-row">
+            <span data-i18n="fx.stage_test">스테이지 테스트</span>
+            <select id="fx-stage-select" data-i18n-aria="fx.stage_select_aria" aria-label="테스트 스테이지 선택"></select>
+          </label>
+          <button id="btn-fx-wave" class="fx-wave-btn" type="button" data-i18n="fx.showcase_btn">🧪 3종족 총출동 테스트 (저장 제외)</button>
+        </aside>
+      </div>
+
+      <!-- Top Floating Stack (HUD + Multi-Boss + Toast — never overlaps) -->
+      <div class="hud-top-stack">
+        <header class="hud-bar">
+          <div class="hud-left">
+            <span id="hud-stage" class="hud-pill stage">St.1/36</span>
+            <span id="hud-stage-sub" class="hud-sub">물개 정찰대</span>
+            <span id="hud-env-pill" class="hud-env-pill hidden" data-i18n-title="tip.env" title="챕터 환경 기믹"></span>
+            <span id="hud-remain" class="hud-pill remain">적 10</span>
+            <div class="hud-hp-pill" data-i18n-title="tip.hp" title="이글루 체력 및 극지 피버">
+              <span class="hp-ico" aria-hidden="true">🏠</span>
+              <div class="hud-bars-col">
+                <div class="hud-hp-track">
+                  <div id="hud-igloo-fill" class="hud-hp-fill"></div>
+                </div>
+                <div class="hud-fever-track" data-i18n-title="tip.fever" title="극지 피버 게이지 (100% 자동 발동)">
+                  <div id="hud-fever-fill" class="hud-fever-fill"></div>
+                </div>
+              </div>
+              <span id="hud-igloo-hp" class="hud-hp-txt">550/550</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <span class="hud-pill silver"><span aria-hidden="true">🐟</span> <strong id="hud-silver">25</strong></span>
+            <span class="hud-pill gold"><span aria-hidden="true">🌟</span> <strong id="hud-gold">0</strong></span>
+            <div class="hud-controls">
+              <button id="btn-speed" class="ctl-btn" type="button" data-i18n-title="tip.speed" data-i18n-aria="tip.speed" title="배속 전환" aria-label="배속 전환">1x</button>
+              <button id="btn-pause" class="ctl-btn" type="button" data-i18n-title="tip.pause" data-i18n-aria="tip.pause" title="일시정지" aria-label="일시정지">⏸</button>
+              <button id="btn-menu-more" class="ctl-btn more-btn" type="button" data-i18n-aria="tip.more" aria-label="추가 메뉴" aria-expanded="false">⋮</button>
+              <div id="hud-overflow-menu" class="hud-extra">
+                <button id="btn-mute" class="ctl-btn" type="button" data-i18n-title="tip.sfx" data-i18n-aria="tip.sfx" title="효과음 토글" aria-label="효과음 토글">🔊</button>
+                <button id="btn-tutorial-battle" class="ctl-btn" type="button" data-i18n-title="tip.guide" data-i18n-aria="tip.guide" title="가이드" aria-label="가이드">?</button>
+                <button id="btn-bgm-battle" class="ctl-btn" type="button" data-i18n-title="tip.bgm" data-i18n-aria="tip.bgm" title="BGM 토글" aria-label="배경음악 토글">🎵</button>
+                <button id="btn-fx-panel" class="ctl-btn" type="button" data-i18n-title="tip.fx" data-i18n-aria="tip.fx" title="연출·샌드박스" aria-label="연출 및 샌드박스 패널">🎛️</button>
+                <button id="btn-to-lobby" class="ctl-btn" type="button" data-i18n-title="tip.lobby" data-i18n-aria="tip.lobby" title="로비로 돌아가기" aria-label="로비로 돌아가기">🏠</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div id="boss-bar-wrap" class="boss-bar-wrap hidden" aria-live="polite"></div>
+        <!-- Portrait Orientation Recommendation Badge -->
+        <div id="orient-hint" class="orient-hint">
+          <span data-i18n="battle.orient_hint">📱 가로 화면으로 돌리면 더 넓게 플레이할 수 있어요</span>
+          <button id="orient-hint-close" type="button" data-i18n-aria="tip.orient_close" aria-label="안내 닫기">✕</button>
+        </div>
+        <div id="battle-toast" class="battle-toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Bottom Floating Overlay Action Dock -->
+      <div id="action-dock-wrap" class="action-dock-wrap">
+        <div id="spawn-prob-strip" class="prob-strip"></div>
+        <section class="action-dock" data-i18n-aria="aria.action_dock" aria-label="스킬 및 인게임 강화">
+          <div class="skills-box">
+            <button id="skill-blizzard" class="skill-btn blizzard" type="button">
+              <span class="sk-ico">❄️</span><span class="sk-lbl">눈보라</span><small>준비됨</small>
+            </button>
+            <button id="skill-rush" class="skill-btn rush" type="button" disabled>
+              <span class="sk-ico">🔥</span><span class="sk-lbl">대돌격</span><small>St.3 해금</small>
+            </button>
+          </div>
+          <div id="in-upgrade-bar" class="in-upgrade-bar"></div>
+        </section>
+      </div>
+    </div>
+    <div id="ftue-dim" class="ftue-dim hidden"></div>
+    <div id="ftue-banner" class="ftue-banner hidden" role="status" aria-live="polite"></div>
+  </main>
+
+  <!-- ==================== RESULT MODAL ==================== -->
+  <div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title">결과</h2>
+      <p id="modal-desc"></p>
+      <div id="modal-stars" class="modal-stars hidden"></div>
+      <div id="modal-share-box" class="modal-share-box hidden">
+        <div class="share-top">
+          <span id="modal-tier-badge" class="tier-badge">🥉 브론즈</span>
+          <button id="modal-copy-btn" class="share-copy-btn" type="button">📋 전적 복사</button>
+        </div>
+        <div id="modal-record-summary" class="share-summary"></div>
+      </div>
+      <div id="modal-daily-bar" class="modal-daily-bar hidden"></div>
+      <div id="modal-recovery-box" class="modal-recovery-box hidden"></div>
+      <div class="modal-reward">
+        <span data-i18n="result.gold_label">획득한 황금 생선</span>
+        <strong id="modal-gold">+0 🌟</strong>
+      </div>
+      <div class="modal-actions">
+        <button id="modal-ad-btn" class="modal-btn ad-reward hidden" type="button">📺 2배 받기</button>
+        <button id="modal-next-btn" class="modal-btn next hidden" type="button" data-i18n="result.next">▶ 다음 스테이지</button>
+        <button id="modal-lobby-btn" class="modal-btn primary" type="button" data-i18n="result.lobby">🏠 로비 강화</button>
+        <button id="modal-retry-btn" class="modal-btn secondary" type="button" data-i18n="result.retry">🔄 다시 도전</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DAILY MISSIONS & 7-DAY ATTENDANCE MODAL ==================== -->
+  <div id="daily-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="daily-modal-title">
+    <div class="modal-card daily-modal-card">
+      <div class="settings-head">
+        <h2 id="daily-modal-title" data-i18n="daily.title">📅 일일 미션 · 7일 출석</h2>
+        <button id="btn-daily-close" class="fx-close-btn" type="button" data-i18n-aria="tip.close" aria-label="닫기">✕</button>
+      </div>
+      <div class="daily-tabs" role="tablist">
+        <button id="daily-tab-att" class="daily-tab-btn active" type="button" role="tab" data-i18n="daily.tab_att">🎁 7일 출석</button>
+        <button id="daily-tab-missions" class="daily-tab-btn" type="button" role="tab" data-i18n="daily.tab_missions">📋 일일 미션</button>
+      </div>
+      <div id="daily-modal-body" class="daily-modal-body"></div>
+      <div id="daily-tomorrow-hint" class="daily-tomorrow-hint"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS & SAVE BACKUP MODAL ==================== -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-card">
+      <div class="settings-head">
+        <h2 id="settings-title" data-i18n="settings.title">⚙️ 설정 · 세이브 관리</h2>
+        <button id="btn-settings-close" class="fx-close-btn" type="button" data-i18n-aria="tip.close" aria-label="닫기">✕</button>
+      </div>
+      <div class="settings-audio-row">
+        <button id="btn-settings-bgm" class="settings-toggle-btn" type="button">🎵 BGM ON</button>
+        <button id="btn-settings-sfx" class="settings-toggle-btn" type="button">🔊 SFX ON</button>
+      </div>
+      <button id="btn-settings-lang" class="settings-toggle-btn settings-lang-btn" type="button">🌐 언어 / Language: 한국어</button>
+      <button id="btn-settings-analytics" class="settings-toggle-btn settings-lang-btn" type="button" data-i18n="settings.analytics_on">📊 익명 플레이 통계: ON</button>
+      <p class="settings-privacy-note" data-i18n="settings.privacy_note">세이브는 브라우저 로컬에만 저장되며, 개인 식별 정보는 수집하지 않습니다.</p>
+      <div class="settings-save-box">
+        <label for="settings-save-io" data-i18n="settings.save_label">세이브 백업 코드 (JSON / Base64)</label>
+        <textarea id="settings-save-io" rows="3" data-i18n-ph="settings.save_ph" placeholder="내보내기를 누르거나 백업 코드를 붙여넣으세요"></textarea>
+        <div class="settings-save-actions">
+          <button id="btn-save-export" class="modal-btn primary" type="button" data-i18n="settings.export">📤 내보내기·복사</button>
+          <button id="btn-save-import" class="modal-btn secondary" type="button" data-i18n="settings.import">📥 불러오기</button>
+          <button id="btn-reset-save" class="modal-btn danger" type="button" data-i18n="settings.reset">🗑️ 초기화</button>
+        </div>
+        <div id="settings-status" class="settings-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ARCTIC BLESSING MODAL ==================== -->
+  <div id="blessing-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="blessing-title">
+    <div class="modal-card blessing-modal-card">
+      <div class="blessing-head">
+        <span class="blessing-pill" data-i18n="blessing.pill">❄️ 극지의 축복</span>
+        <h2 id="blessing-title" data-i18n="blessing.title">전투 축복을 1개 선택하세요</h2>
+        <p id="blessing-ftue-tip" class="blessing-ftue-tip hidden" data-i18n="blessing.ftue_tip">💡 이번 판만 적용되는 강력 버프 1개를 고르세요!</p>
+      </div>
+      <div id="blessing-grid" class="blessing-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== STANDALONE REWARDED AD MODAL ==================== -->
+  <div id="ad-sim-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ad-sim-title">
+    <div class="modal-card ad-sim-card">
+      <h2 id="ad-sim-title">📺 보상형 광고</h2>
+      <p id="ad-sim-desc">잠시 후 보상이 지급됩니다...</p>
+      <div class="ad-sim-track"><div id="ad-sim-fill" class="ad-sim-fill"></div></div>
+      <button id="ad-sim-cancel" class="modal-btn secondary" type="button">취소</button>
+    </div>
+  </div>
+
+  <!-- ==================== 4-PAGE GUIDE MODAL ==================== -->
+  <div id="tutorial-overlay" class="tut-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div id="tut-spotlight" class="tut-spotlight hidden"></div>
+    <div class="tut-card">
+      <div class="tut-head">
+        <span id="tut-step-badge" class="tut-step-badge">1 / 4</span>
+        <div id="tut-tabs" class="tut-tabs" role="tablist"></div>
+        <div id="tut-dots" class="tut-dots" aria-hidden="true"></div>
+      </div>
+      <h3 id="tut-title" data-i18n="guide.title">가이드</h3>
+      <p id="tut-body"></p>
+      <div class="tut-actions">
+        <button id="tut-skip" class="tut-btn skip" type="button" data-i18n="guide.close">닫기</button>
+        <div class="tut-nav-btns">
+          <button id="tut-prev" class="tut-btn prev hidden" type="button" data-i18n="guide.prev">이전</button>
+          <button id="tut-next" class="tut-btn next" type="button" data-i18n="guide.next">다음</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js?v=9p7"></script>
+  <script>
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register("./sw.js?v=9p7").catch(function () {});
+    }
+  </script>
+</body>
+</html>

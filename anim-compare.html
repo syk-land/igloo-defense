@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>이글루 디펜스 · 24종 캐릭터 + 18종 풀레인지 스킬 VFX 도감</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%A7%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: linear-gradient(180deg, #dff1ff 0%, #f5fbff 55%, #e5f3ff 100%);
+      --card: #ffffff;
+      --border: #c5e1f7;
+      --text: #1f354d;
+      --muted: #5c7691;
+      --blue: #2e8ef4;
+      --orange: #e8590c;
+      --shadow: 0 10px 26px rgba(32, 74, 118, 0.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 14px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", "Segoe UI", sans-serif;
+      min-height: 100dvh;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-link {
+      text-decoration: none;
+      color: var(--blue);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    h1 { margin: 0; font-size: clamp(1.2rem, 1rem + 1vw, 1.55rem); letter-spacing: -0.02em; text-wrap: balance; }
+    .lead { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; text-wrap: pretty; }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff4e6;
+      color: #d9480f;
+      width: fit-content;
+    }
+
+    /* Full-Range VFX Stage */
+    .vfx-stage-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f9ff 100%);
+      border: 2px solid #9cc8ef;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vfx-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vfx-head h2 { margin: 0; font-size: 1.08rem; }
+    .vfx-active-pill {
+      background: #fff0f6;
+      border: 1px solid #fcc2d7;
+      color: #c2255c;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .vfx-canvas-wrap {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #b5d7f5;
+      background: #9abae8;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6);
+    }
+    #vfx-stage-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 760 / 260;
+      height: auto;
+    }
+    .vfx-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .vfx-select {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      min-height: 40px;
+    }
+    .vfx-btn {
+      border: 1.5px solid var(--border);
+      background: #f5faff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .vfx-btn.cast {
+      background: linear-gradient(180deg, #ff7e47 0%, #e8590c 100%);
+      border-color: #e8590c;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(232, 89, 12, 0.28);
+    }
+    .vfx-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .palette-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .pal-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+    }
+    .pal-chip.active {
+      border-color: var(--blue);
+      background: #e7f5ff;
+      color: #1864ab;
+      box-shadow: 0 2px 8px rgba(46, 142, 244, 0.2);
+    }
+    .pal-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.18);
+    }
+
+    .controls {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mode-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mode-btn {
+      border: 2px solid var(--border);
+      background: #f5faff;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .mode-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .mode-btn.aoe.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .speed-box { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
+
+    .section-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-card h2 { margin: 0; font-size: 1.08rem; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+      gap: 12px;
+    }
+    .unit-tile {
+      background: linear-gradient(180deg, #dff1ff 0%, #f5fbff 68%, #e2f2fe 100%);
+      border: 1.5px solid #cde4f7;
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .unit-tile.clickable { cursor: pointer; }
+    .unit-tile.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(32, 74, 118, 0.12); }
+    .unit-tile.cat-tile {
+      background: linear-gradient(180deg, #fff0f6 0%, #fff8fb 68%, #ffe3ef 100%);
+      border-color: #fcc2d7;
+    }
+    .unit-tile.bear-tile {
+      background: linear-gradient(180deg, #e6fcf5 0%, #f5fffa 68%, #d3f9d8 100%);
+      border-color: #96f2d7;
+    }
+    .unit-tile.boss-tile {
+      border-color: #ffa8a8;
+      background: linear-gradient(180deg, #fff0f0 0%, #fff9f5 68%, #ffe3e3 100%);
+    }
+    .unit-tile.selected-vfx {
+      outline: 3px solid #e8590c;
+      outline-offset: 1px;
+    }
+    .unit-tile canvas { width: 148px; height: 118px; }
+    .unit-tile .uname { font-size: 0.84rem; font-weight: 800; color: var(--text); }
+    .unit-tile .urole { font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="nav-group">
+        <a class="pill-link" href="./">← 이글루 디펜스 플레이</a>
+        <a class="pill-link" href="/">← sykhub</a>
+      </div>
+      <span class="tag">8프레임 스트립 · 총 24종 + 18종 풀레인지 스킬 VFX</span>
+    </div>
+
+    <div>
+      <h1>🐧🦭🐱🐻‍❄️ 이글루 디펜스 · 24종 캐릭터 &amp; 18종 풀레인지 스킬 도감</h1>
+      <p class="lead">아군 펭귄 6종과 적군 18종의 모션을 확인하고, 아래 보스 카드를 클릭해 상단 전장 무대에서 실제 사거리 스킬 VFX · 색상 변경(리컬러) · 화면 흔들림 · 효과음을 바로 테스트할 수 있습니다.</p>
+    </div>
+
+    <!-- ==================== FULL-RANGE SKILL VFX STAGE ==================== -->
+    <section class="vfx-stage-card" aria-label="풀레인지 보스 스킬 VFX 및 리컬러 미리보기">
+      <div class="vfx-head">
+        <h2>✨ 풀레인지 스킬 VFX · 리컬러 미리보기 스테이지</h2>
+        <span id="vfx-active-label" class="vfx-active-pill">🐻‍❄️ 극지의 제왕 북극곰 · 극지 오로라 메테오</span>
+      </div>
+
+      <div class="vfx-canvas-wrap">
+        <canvas id="vfx-stage-canvas" width="1520" height="520"></canvas>
+      </div>
+
+      <div class="vfx-toolbar">
+        <select id="vfx-skill-select" class="vfx-select" aria-label="스킬 선택"></select>
+        <button id="btn-vfx-cast" class="vfx-btn cast" type="button">💥 스킬 발동!</button>
+        <button id="btn-vfx-auto" class="vfx-btn active" type="button">🔁 자동 반복 ON</button>
+        <button id="btn-vfx-dir" class="vfx-btn" type="button">← 적군 보스 시전</button>
+        <button id="btn-vfx-shake" class="vfx-btn active" type="button">📳 흔들림 ON</button>
+        <button id="btn-vfx-sfx" class="vfx-btn active" type="button">🔊 효과음 ON</button>
+      </div>
+
+      <div class="palette-row" role="group" aria-label="스킬 색상 테마 선택">
+        <span class="palette-label">🎨 스킬 색상(리컬러):</span>
+        <button class="pal-chip active" data-pal="enemy" type="button">
+          <span class="pal-dot" style="background:linear-gradient(135deg,#ff6b6b,#ae3ec9)"></span>적군 원본
+        </button>
+        <button class="pal-chip" data-pal="ally_ice" type="button">
+          <span class="pal-dot" style="background:#339af0"></span>❄️ 얼음 블루
+        </button>
+        <button class="pal-chip" data-pal="ally_gold" type="button">
+          <span class="pal-dot" style="background:#ffd43b"></span>👑 황금 황제
+        </button>
+        <button class="pal-chip" data-pal="ally_emerald" type="button">
+          <span class="pal-dot" style="background:#20c997"></span>🌌 에메랄드
+        </button>
+        <button class="pal-chip" data-pal="ally_sakura" type="button">
+          <span class="pal-dot" style="background:#f06595"></span>🌸 벚꽃 핑크
+        </button>
+        <button class="pal-chip" data-pal="ally_violet" type="button">
+          <span class="pal-dot" style="background:#7950f2"></span>🔮 아케인 퍼플
+        </button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="mode-btns">
+        <button class="mode-btn active" data-mode="walk" type="button">🚶 걷기 (Walk)</button>
+        <button class="mode-btn" data-mode="attack" type="button">💥 기본 공격 (Attack)</button>
+        <button class="mode-btn aoe" data-mode="aoe" type="button">🌋 보스 시전 포즈 (AoE)</button>
+        <button class="mode-btn" data-mode="idle" type="button">😌 대기 (Idle)</button>
+      </div>
+      <label class="speed-box">
+        속도 <input id="speed-range" type="range" min="0.4" max="1.6" step="0.1" value="1.0" />
+        <span id="speed-val">1.0x</span>
+      </label>
+    </div>
+
+    <section class="section-card">
+      <h2>🐧 아군 펭귄 6종 (기본 → 중거리 창병 → 방패 → 원거리 → 만능물리 기사 → 황제)</h2>
+      <div id="penguin-grid" class="gallery-grid"></div>
+    </section>
+
+    <section class="section-card">
+      <h2>🦭 적군 물개 6종 · 밸런스형 (카드 클릭 시 상단 풀레인지 VFX 즉시 발사)</h2>
+      <div id="seal-grid" class="gallery-grid"></div>
+    </section>
+
+    <section class="section-card">
+      <h2>🐱 적군 고양이 6종 · 고속/고공속/저체력 (카드 클릭 시 상단 풀레인지 VFX 즉시 발사)</h2>
+      <div id="cat-grid" class="gallery-grid"></div>
+    </section>
+
+    <section class="section-card">
+      <h2>🐻‍❄️ 적군 북극곰 6종 · 저속/고공격/고체력 (카드 클릭 시 상단 풀레인지 VFX 즉시 발사)</h2>
+      <div id="bear-grid" class="gallery-grid"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { ENEMY_TYPES, BOSS_AOE_SKILLS } from "./data.js?v=9p5";
+    import { sfx } from "./audio.js?v=9p5";
+    import {
+      SKILL_SHAKE_POWER,
+      preloadVfxSprites,
+      createSkillVfx,
+      drawCasterWithAfterimages,
+      updateAndDrawSkillVfx,
+    } from "./vfx.js?v=9p5";
+
+    const FRAME_COUNT = 8;
+    const VER = "9p5";
+    preloadVfxSprites(VER);
+
+    let mode = "walk";
+    let speed = 1.0;
+    let t = 0;
+    let lastTs = 0;
+
+    const PENGUINS = [
+      { key: "p_basic", name: "1. 기본 펭귄", role: "근접 · 양발 교대" },
+      { key: "p_spear", name: "2. 창병 펭귄", role: "중거리 창병 · 2인 관통" },
+      { key: "p_shield", name: "3. 방패 펭귄", role: "방패 탱커 · 밀쳐내기" },
+      { key: "p_snowball", name: "4. 눈덩이 펭귄", role: "원거리 · 눈덩이 범위 투척" },
+      { key: "p_armor", name: "5. 기사 펭귄", role: "만능 물리 · 망치 강타" },
+      { key: "p_emperor", name: "6. 황제 펭귄", role: "버퍼 · 황제 오라 지휘" },
+    ];
+
+    const SEALS = [
+      { id: "basic", key: "s_basic", name: "기본 물개", role: "AoE: 360° 볼링 충격파", hasAoe: true },
+      { id: "spotted", key: "s_spotted", name: "점박이 물개", role: "AoE: 황금 잔상 3연 대시", hasAoe: true },
+      { id: "spit", key: "s_spit", name: "침 뱉는 물개", role: "AoE: 고압 물대포 빔", hasAoe: true },
+      { id: "tank", key: "s_tank", name: "덩치 물개", role: "AoE: 거대 얼음 송곳 융기", hasAoe: true },
+      { id: "charge", key: "s_charge", name: "빙산 돌진 물개", role: "AoE: 빙산 낙하 폭발", hasAoe: true },
+      { id: "boss", key: "s_boss", name: "대왕 바다코끼리", role: "AoE: 왕관 하늘 번개 소환", hasAoe: true, naturalBoss: true },
+    ];
+
+    const CATS = [
+      { id: "cat_basic", key: "s_cat_basic", name: "눈고양이", role: "AoE: 질풍 연타 할퀴기", hasAoe: true, tribeCls: "cat-tile" },
+      { id: "cat_agile", key: "s_cat_agile", name: "치타 눈고양이", role: "AoE: 초음속 4연 분신 쇄도", hasAoe: true, tribeCls: "cat-tile" },
+      { id: "cat_fish", key: "s_cat_fish", name: "생선가시 고양이", role: "AoE: 생선가시 부채꼴 탄막", hasAoe: true, tribeCls: "cat-tile" },
+      { id: "cat_ninja", key: "s_cat_ninja", name: "서리 닌자 고양이", role: "AoE: 만월 수리검 회오리", hasAoe: true, tribeCls: "cat-tile" },
+      { id: "cat_witch", key: "s_cat_witch", name: "눈꽃 마법 고양이", role: "AoE: 별빛 눈꽃 마법진 폭발", hasAoe: true, tribeCls: "cat-tile" },
+      { id: "cat_boss", key: "s_cat_boss", name: "괴도 눈고양이 대장", role: "AoE: 괴도 유성 난무", hasAoe: true, naturalBoss: true, tribeCls: "cat-tile" },
+    ];
+
+    const BEARS = [
+      { id: "bear_basic", key: "s_bear_basic", name: "아기 북극곰", role: "AoE: 곰발 대지 강타", hasAoe: true, tribeCls: "bear-tile" },
+      { id: "bear_ice", key: "s_bear_ice", name: "얼음 주먹 북극곰", role: "AoE: 쌍빙권 지면 파쇄", hasAoe: true, tribeCls: "bear-tile" },
+      { id: "bear_throw", key: "s_bear_throw", name: "바위 던지는 북극곰", role: "AoE: 거대 빙괴 유성 투하", hasAoe: true, tribeCls: "bear-tile" },
+      { id: "bear_shield", key: "s_bear_shield", name: "빙벽 방패 북극곰", role: "AoE: 절대 빙벽 충격파", hasAoe: true, tribeCls: "bear-tile" },
+      { id: "bear_frost", key: "s_bear_frost", name: "눈보라 주술 북극곰", role: "AoE: 극한 눈보라 토네이도", hasAoe: true, tribeCls: "bear-tile" },
+      { id: "bear_boss", key: "s_bear_boss", name: "극지의 제왕 북극곰", role: "AoE: 극지 오로라 메테오", hasAoe: true, naturalBoss: true, tribeCls: "bear-tile" },
+    ];
+
+    function mountUnits(list, container) {
+      return list.map((u) => {
+        const tile = document.createElement("div");
+        tile.className = `unit-tile ${u.tribeCls || ""} ${u.id ? "clickable" : ""}`;
+        tile.innerHTML = `<canvas width="296" height="236"></canvas><div class="uname">${u.name}</div><div class="urole">${u.role}</div>`;
+        container.appendChild(tile);
+        const cv = tile.querySelector("canvas");
+        const ctx = cv.getContext("2d");
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+        const load = (act) => {
+          const img = new Image();
+          img.src = `./assets/anim/sheets/${u.key}_${act}.webp?v=${VER}`;
+          return img;
+        };
+        const item = {
+          ...u,
+          tile,
+          ctx,
+          walk: load("walk"),
+          atk: load("atk"),
+          aoe: u.hasAoe ? load("aoe") : null,
+        };
+        if (u.id) {
+          tile.addEventListener("click", () => selectStageUnit(u.id, true));
+        }
+        return item;
+      });
+    }
+
+    const allItems = [
+      ...mountUnits(PENGUINS, document.getElementById("penguin-grid")),
+      ...mountUnits(SEALS, document.getElementById("seal-grid")),
+      ...mountUnits(CATS, document.getElementById("cat-grid")),
+      ...mountUnits(BEARS, document.getElementById("bear-grid")),
+    ];
+
+    // ==================== FULL-RANGE VFX STAGE CONTROLLER ====================
+    const vfxCanvas = document.getElementById("vfx-stage-canvas");
+    const vfxCtx = vfxCanvas.getContext("2d");
+    const vfxSelect = document.getElementById("vfx-skill-select");
+    const vfxLabel = document.getElementById("vfx-active-label");
+    const btnCast = document.getElementById("btn-vfx-cast");
+    const btnAuto = document.getElementById("btn-vfx-auto");
+    const btnDir = document.getElementById("btn-vfx-dir");
+    const btnShake = document.getElementById("btn-vfx-shake");
+    const btnSfx = document.getElementById("btn-vfx-sfx");
+
+    const enemyItems = allItems.filter((it) => Boolean(it.id));
+    vfxSelect.innerHTML = enemyItems
+      .map((it) => {
+        const sk = BOSS_AOE_SKILLS[it.id];
+        return `<option value="${it.id}">${it.name} — ${sk ? sk.name : "스킬"}</option>`;
+      })
+      .join("");
+
+    const dummyAllyImg = new Image();
+    dummyAllyImg.src = `./assets/anim/sheets/p_shield_walk.webp?v=${VER}`;
+    const dummyEnemyImg = new Image();
+    dummyEnemyImg.src = `./assets/anim/sheets/s_tank_walk.webp?v=${VER}`;
+
+    const stageState = {
+      unitId: "bear_boss",
+      paletteKey: "enemy",
+      dir: -1, // -1 = enemy boss casts left, +1 = ally/player casts right
+      autoLoop: true,
+      shakeEnabled: true,
+      sfxEnabled: true,
+      windup: 0,
+      aoeAnim: 0,
+      targetHitFlash: 0,
+      shake: 0,
+      autoTimer: 0.45,
+      vfxList: [],
+    };
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function updateStageHeader() {
+      const edef = ENEMY_TYPES[stageState.unitId];
+      const sk = BOSS_AOE_SKILLS[stageState.unitId];
+      vfxLabel.textContent = `${edef.name} · ${sk.name}`;
+      vfxSelect.value = stageState.unitId;
+      allItems.forEach((it) => {
+        if (it.id) it.tile.classList.toggle("selected-vfx", it.id === stageState.unitId);
+      });
+    }
+
+    function triggerSkillCast(playSound = true) {
+      const sk = BOSS_AOE_SKILLS[stageState.unitId];
+      if (!sk) return;
+      stageState.windup = 0.38;
+      stageState.aoeAnim = 0;
+      stageState.autoTimer = 2.05;
+      if (playSound && stageState.sfxEnabled) {
+        sfx.unlock();
+        sfx.bossWindup();
+      }
+    }
+
+    function executeSkillImpact(playSound = true) {
+      const sk = BOSS_AOE_SKILLS[stageState.unitId];
+      const groundY = 216;
+      const originX = stageState.dir === -1 ? 575 : 185;
+      const targetX = stageState.dir === -1 ? 215 : 545;
+      const visualRange = Math.max(290, sk.range * 1.9);
+
+      const MULTI_PHASE_EXTENDED = new Set([
+        "aurora",
+        "boulder",
+        "lightning",
+        "rune",
+        "phantom",
+        "zigzag",
+        "dash",
+      ]);
+      stageState.aoeAnim = 1.0;
+      stageState.targetHitFlash = 0.22;
+      if (stageState.shakeEnabled && !prefersReduced) {
+        stageState.shake = SKILL_SHAKE_POWER[sk.fxKind] || 11;
+      }
+      stageState.vfxList.push(
+        createSkillVfx({
+          fxKind: sk.fxKind,
+          originX,
+          targetX,
+          groundY,
+          range: visualRange,
+          dir: stageState.dir,
+          paletteKey: stageState.paletteKey,
+          scale: 1.05,
+          dur: MULTI_PHASE_EXTENDED.has(sk.fxKind) ? 1.25 : 1.08,
+          onSubHit: (pwr) => {
+            stageState.targetHitFlash = 0.2;
+            if (stageState.shakeEnabled && !prefersReduced) {
+              stageState.shake = Math.max(stageState.shake, pwr);
+            }
+            if (playSound && stageState.sfxEnabled) {
+              sfx.hit();
+            }
+          },
+        })
+      );
+      if (playSound && stageState.sfxEnabled) {
+        sfx.bossSkill(sk.fxKind);
+      }
+    }
+
+    function selectStageUnit(id, fromClick = false) {
+      stageState.unitId = id;
+      stageState.vfxList.length = 0;
+      stageState.windup = 0;
+      stageState.aoeAnim = 0;
+      stageState.shake = 0;
+      updateStageHeader();
+      triggerSkillCast(fromClick);
+    }
+
+    vfxSelect.addEventListener("change", (e) => selectStageUnit(e.target.value, true));
+    btnCast.addEventListener("click", () => {
+      sfx.unlock();
+      triggerSkillCast(true);
+    });
+    btnAuto.addEventListener("click", () => {
+      stageState.autoLoop = !stageState.autoLoop;
+      btnAuto.classList.toggle("active", stageState.autoLoop);
+      btnAuto.textContent = stageState.autoLoop ? "🔁 자동 반복 ON" : "🔁 자동 반복 OFF";
+    });
+    btnDir.addEventListener("click", () => {
+      stageState.dir = stageState.dir === -1 ? 1 : -1;
+      btnDir.classList.toggle("active", stageState.dir === 1);
+      btnDir.textContent = stageState.dir === -1 ? "← 적군 보스 시전" : "→ 아군(플레이어) 시전";
+      triggerSkillCast(true);
+    });
+    btnShake.addEventListener("click", () => {
+      stageState.shakeEnabled = !stageState.shakeEnabled;
+      btnShake.classList.toggle("active", stageState.shakeEnabled);
+      btnShake.textContent = stageState.shakeEnabled ? "📳 흔들림 ON" : "📳 흔들림 OFF";
+    });
+    btnSfx.addEventListener("click", () => {
+      sfx.unlock();
+      stageState.sfxEnabled = !stageState.sfxEnabled;
+      btnSfx.classList.toggle("active", stageState.sfxEnabled);
+      btnSfx.textContent = stageState.sfxEnabled ? "🔊 효과음 ON" : "🔇 효과음 OFF";
+    });
+
+    document.querySelectorAll(".pal-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        stageState.paletteKey = chip.dataset.pal;
+        document.querySelectorAll(".pal-chip").forEach((c) => c.classList.toggle("active", c === chip));
+        sfx.unlock();
+        executeSkillImpact(true);
+      });
+    });
+
+    updateStageHeader();
+
+    function drawVfxStage(dt) {
+      const ctx = vfxCtx;
+      const W = 760;
+      const H = 260;
+      const groundY = 216;
+
+      if (stageState.windup > 0) {
+        stageState.windup -= dt;
+        if (stageState.windup <= 0) {
+          executeSkillImpact(true);
+        }
+      } else if (stageState.autoLoop) {
+        stageState.autoTimer -= dt;
+        if (stageState.autoTimer <= 0 && stageState.vfxList.length === 0) {
+          triggerSkillCast(false);
+        }
+      }
+      if (stageState.aoeAnim > 0) stageState.aoeAnim = Math.max(0, stageState.aoeAnim - dt * 0.92);
+      if (stageState.targetHitFlash > 0) stageState.targetHitFlash = Math.max(0, stageState.targetHitFlash - dt);
+      if (stageState.shake > 0) stageState.shake = Math.max(0, stageState.shake - dt * 28);
+
+      const sx = stageState.shake > 0.2 ? (Math.random() - 0.5) * stageState.shake * 1.15 : 0;
+      const sy = stageState.shake > 0.2 ? (Math.random() - 0.5) * stageState.shake * 0.85 : 0;
+
+      ctx.save();
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.translate(sx, sy);
+
+      // Sky + Distant snowy mountains + Battlefield snow plain
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY - 22);
+      sky.addColorStop(0, "#769cd8");
+      sky.addColorStop(0.58, "#afc9ef");
+      sky.addColorStop(1, "#eaf2fb");
+      ctx.fillStyle = sky;
+      ctx.fillRect(-20, -20, W + 40, H + 40);
+
+      ctx.fillStyle = "#eef6ff";
+      ctx.beginPath();
+      ctx.moveTo(-20, groundY - 22);
+      ctx.lineTo(120, 74);
+      ctx.lineTo(240, groundY - 22);
+      ctx.lineTo(390, 92);
+      ctx.lineTo(540, groundY - 22);
+      ctx.lineTo(660, 76);
+      ctx.lineTo(W + 20, groundY - 22);
+      ctx.closePath();
+      ctx.fill();
+
+      const snow = ctx.createLinearGradient(0, groundY - 26, 0, H + 20);
+      snow.addColorStop(0, "#ffffff");
+      snow.addColorStop(1, "#cfe6fa");
+      ctx.fillStyle = snow;
+      ctx.fillRect(-20, groundY - 24, W + 40, H - groundY + 46);
+
+      ctx.strokeStyle = "rgba(92, 130, 170, 0.4)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, groundY - 24);
+      ctx.lineTo(W + 10, groundY - 24);
+      ctx.stroke();
+
+      const casterX = stageState.dir === -1 ? 575 : 185;
+      const targetX = stageState.dir === -1 ? 215 : 545;
+
+      // Telegraph zone on target frontline during windup
+      if (stageState.windup > 0) {
+        const ratio = 1 - stageState.windup / 0.38;
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 70, 70, ${0.12 + ratio * 0.2})`;
+        ctx.strokeStyle = `rgba(255, 60, 60, ${0.55 + ratio * 0.35})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(targetX, groundY, 96, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Dummy Target
+      const dummySheet = stageState.dir === -1 ? dummyAllyImg : dummyEnemyImg;
+      ctx.fillStyle = "rgba(38, 72, 108, 0.2)";
+      ctx.beginPath();
+      ctx.ellipse(targetX, groundY, 34, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (dummySheet.complete && dummySheet.naturalWidth > 0) {
+        const fw = dummySheet.naturalWidth / FRAME_COUNT;
+        const fh = dummySheet.naturalHeight;
+        const fIdx = Math.floor(t * 9) % FRAME_COUNT;
+        const dh = 84;
+        const dw = dh * (fw / fh);
+        const hitJolt = stageState.targetHitFlash > 0 ? stageState.dir * 8 : 0;
+        const flashPower = Math.min(1, stageState.targetHitFlash / 0.2);
+        ctx.save();
+        ctx.translate(targetX + hitJolt, groundY + 4);
+        if (stageState.dir === 1) ctx.scale(1, 1); // enemy faces left natively
+        if (flashPower > 0) {
+          ctx.scale(1 + flashPower * 0.08, 1 - flashPower * 0.08);
+        }
+        ctx.drawImage(dummySheet, fIdx * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
+        ctx.restore();
+        if (flashPower > 0) {
+          ctx.save();
+          ctx.globalAlpha = flashPower * 0.45;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(targetX + hitJolt, groundY - 34, 34, 38, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Draw Caster Unit + Kinematic Motion + Staggered Afterimages
+      const activeFx = stageState.vfxList[0] || null;
+      const casterItem = enemyItems.find((it) => it.id === stageState.unitId);
+      if (casterItem) {
+        const isCast = stageState.aoeAnim > 0 || activeFx !== null;
+        const sheet = isCast ? casterItem.atk : casterItem.walk;
+        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+          const fw = sheet.naturalWidth / FRAME_COUNT;
+          const fh = sheet.naturalHeight;
+          const fIdx = isCast
+            ? Math.min(FRAME_COUNT - 1, Math.floor((1 - Math.max(0, stageState.aoeAnim)) * FRAME_COUNT))
+            : Math.floor(t * 9) % FRAME_COUNT;
+          const dh = isCast ? 124 : 106;
+          drawCasterWithAfterimages(ctx, sheet, fIdx, fw, fh, casterX, groundY, dh, stageState.dir, activeFx);
+        }
+      }
+
+      // Draw Full-Range Multi-Layer Skill VFX!
+      updateAndDrawSkillVfx(ctx, stageState.vfxList, dt);
+
+      ctx.restore();
+    }
+
+    // ==================== 24-UNIT CARD GRID ====================
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mode = btn.dataset.mode;
+        t = 0.42;
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        allItems.forEach((it) => it.tile.classList.toggle("boss-tile", mode === "aoe" && Boolean(it.hasAoe)));
+      });
+    });
+
+    const speedRange = document.getElementById("speed-range");
+    const speedVal = document.getElementById("speed-val");
+    speedRange.addEventListener("input", () => {
+      speed = Number(speedRange.value);
+      speedVal.textContent = `${speed.toFixed(1)}x`;
+    });
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+      const dt = rawDt * speed;
+      lastTs = ts;
+      t += dt;
+
+      drawVfxStage(dt);
+
+      const walkIdx = Math.floor(t * 10.5) % FRAME_COUNT;
+      const atkIdx = Math.floor(t * 10.0) % FRAME_COUNT;
+      const aoeIdx = Math.floor(t * 9.5) % FRAME_COUNT;
+
+      for (const item of allItems) {
+        const ctx = item.ctx;
+        ctx.clearRect(0, 0, 148, 118);
+
+        const isAoe = mode === "aoe" && Boolean(item.aoe);
+        const isAtk = mode === "attack" || (mode === "aoe" && !item.aoe);
+        const frameIdx = mode === "idle" ? 2 : isAoe ? aoeIdx : isAtk ? atkIdx : walkIdx;
+
+        if (isAoe) {
+          ctx.strokeStyle = "rgba(255, 82, 82, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(74, 100, 44, 10, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(38, 72, 108, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(74, 100, isAoe ? 38 : 30, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const sheet = isAoe ? item.aoe : isAtk ? item.atk : item.walk;
+        if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+          const fw = sheet.naturalWidth / FRAME_COUNT;
+          const fh = sheet.naturalHeight;
+          const maxH = isAoe ? 104 : item.key.startsWith("p_") ? 94 : 84;
+          const maxW = isAoe ? 136 : 122;
+          const sc = Math.min(maxH / fh, maxW / fw);
+          const dw = fw * sc;
+          const dh = fh * sc;
+          let oy = 0;
+          if (item.key === "s_basic" && mode === "walk") oy = [0, 0, -1, -3, -6, -8, -2, 0][frameIdx];
+          ctx.drawImage(sheet, frameIdx * fw, 0, fw, fh, 74 - dw / 2, 104 - dh + oy, dw, dh);
+        }
+
+        if (isAoe && !item.naturalBoss) {
+          ctx.fillStyle = "#f59f00";
+          ctx.font = "16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("👑", 74, 20);
+        }
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "Igloo Defense: Polar Invasion",
+  "short_name": "Igloo Defense",
+  "description": "36-Stage 2D Polar Line Defense with 24 characters, Tactical Drops, Boss Breaks & Arctic Blessings.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e7f5ff",
+  "theme_color": "#228be6",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
